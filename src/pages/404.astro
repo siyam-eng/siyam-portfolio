@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+---
+
+<BaseLayout title={`Page Not Found — ${SITE.title}`} description="The requested page could not be found.">
+  <div class="folio-grid">
+    <aside class="folio-rail">
+      <p class="section-heading">404</p>
+      <p class="section-note">Missing folio</p>
+    </aside>
+
+    <div class="folio-body">
+      <h1>That page isn’t in the archive.</h1>
+      <p class="prose">
+        The route may have moved, or the piece is still marked as an unpublished draft.
+      </p>
+      <p>
+        <a href="/">Return home</a> · <a href="/work">Browse case studies</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

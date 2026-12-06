@@ -1,0 +1,43 @@
+---
+interface Props {
+  track: 'engineering' | 'literature';
+}
+
+const { track } = Astro.props;
+const label = track === 'engineering' ? 'Engineering' : 'Literature';
+---
+
+<span class:list={['badge', `badge--${track}`]}>{label}</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: currentColor;
+    opacity: 0.9;
+  }
+
+  .badge--engineering {
+    color: var(--track-eng);
+  }
+
+  .badge--literature {
+    color: var(--track-lit);
+  }
+</style>

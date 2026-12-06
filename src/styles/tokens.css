@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Daylight Folio (Light) <-> Midnight Manuscript (Dark) */
+  --bg: light-dark(#f7f5ef, #181615);
+  --bg-subtle: light-dark(#efece4, #121110);
+  --surface: light-dark(#ffffff, #24201e);
+  --selection: light-dark(#e8dcc6, #362c26);
+  --border: light-dark(#ddd6c7, #322c28);
+  --border-strong: light-dark(#c5bcab, #4a403a);
+
+  --text: light-dark(#292522, #dcd1be);
+  --text-strong: light-dark(#141210, #f5eedf);
+  --text-muted: light-dark(#5e564e, #968a7c);
+
+  --accent: light-dark(#8b5819, #e5a95a);
+  --accent-soft: light-dark(rgba(139, 88, 25, 0.1), rgba(229, 169, 90, 0.14));
+
+  /* Semantic Track & Visibility Tokens */
+  --track-eng: light-dark(#2d635c, #6d9e97);
+  --track-lit: light-dark(#6c466d, #a67fa6);
+
+  --status-pub: light-dark(#3c6233, #879f72);
+  --status-priv: light-dark(#994b22, #d48354);
+  --status-local: light-dark(#2f577a, #6c93b4);
+
+  /* Typography */
+  --font-serif: 'Newsreader Variable', 'Newsreader', 'Noto Serif Bengali', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', 'Noto Serif Bengali', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Scale & Measure */
+  --measure: 66ch;
+  --page-max: 1080px;
+  --gutter: clamp(1.15rem, 3.5vw, 2.5rem);
+  --rail-width: minmax(170px, 220px);
+  --folio-gap: clamp(1.5rem, 4vw, 3.5rem);
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+}

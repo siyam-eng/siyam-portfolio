@@ -1,0 +1,123 @@
+<button type="button" class="theme-toggle" id="theme-toggle" aria-live="polite">
+  <span class="theme-option theme-option--to-dark">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+    <span class="theme-label">Dark</span>
+    <span class="sr-only">Switch to dark Manuscript theme</span>
+  </span>
+  <span class="theme-option theme-option--to-light">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <span class="theme-label">Light</span>
+    <span class="sr-only">Switch to light Daylight Folio theme</span>
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.62rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--text-strong);
+  }
+
+  .theme-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Default (system light): show switch-to-dark option */
+  .theme-option--to-light {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .theme-option--to-dark {
+      display: none;
+    }
+    .theme-option--to-light {
+      display: inline-flex;
+    }
+  }
+
+  /* Explicit override wins over media query */
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .theme-option--to-dark {
+    display: none;
+  }
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .theme-option--to-light {
+    display: inline-flex;
+  }
+
+  :global(:root:has(> head > meta[name="color-scheme"][content="light"])) .theme-option--to-dark {
+    display: inline-flex;
+  }
+  :global(:root:has(> head > meta[name="color-scheme"][content="light"])) .theme-option--to-light {
+    display: none;
+  }
+</style>
+
+<script>
+  const initThemeToggle = () => {
+    const btn = document.getElementById('theme-toggle');
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (!btn || !meta) return;
+
+    const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const getSystemScheme = (): 'light' | 'dark' =>
+      systemDarkQuery.matches ? 'dark' : 'light';
+
+    const getRenderedScheme = (): 'light' | 'dark' => {
+      const content = meta.getAttribute('content');
+      if (content === 'light' || content === 'dark') return content;
+      return getSystemScheme();
+    };
+
+    const applyStoredScheme = (value: string | null) => {
+      meta.setAttribute('content', value === 'light' || value === 'dark' ? value : 'light dark');
+    };
+
+    btn.addEventListener('click', () => {
+      const target: 'light' | 'dark' = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+      const system = getSystemScheme();
+
+      try {
+        if (target === system) {
+          localStorage.removeItem('color-scheme');
+          applyStoredScheme(null);
+        } else {
+          localStorage.setItem('color-scheme', target);
+          applyStoredScheme(target);
+        }
+      } catch {
+        applyStoredScheme(target === system ? null : target);
+      }
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'color-scheme') {
+        applyStoredScheme(event.newValue);
+      }
+    });
+  };
+
+  initThemeToggle();
+</script>

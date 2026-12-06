@@ -1,0 +1,358 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TrackBadge from '@components/TrackBadge.astro';
+import VisibilityBadge from '@components/VisibilityBadge.astro';
+import { NOW_SNAPSHOT } from '@data/now';
+import { READING_SHELF } from '@data/reading';
+import { SITE } from '@data/site';
+
+const caseStudies = (await getCollection('caseStudies')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const publishedWriting = (await getCollection('writing'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+---
+
+<BaseLayout
+  title={`${SITE.title} — Full-Stack Developer & Literature Student`}
+  description={SITE.description}
+>
+  <section class="hero hero-reveal" aria-labelledby="hero-title">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <p class="rail-line">University of Dhaka</p>
+        <p class="rail-line">Department of English</p>
+        <p class="rail-line bangla-text" lang="bn">{NOW_SNAPSHOT.banglaLocation} · {NOW_SNAPSHOT.location}</p>
+      </aside>
+
+      <div class="folio-body hero-body">
+        <h1 id="hero-title">Building readable software across code and literature.</h1>
+        <p class="hero-lead">
+          I’m Siyam Ahmed, an undergraduate student of English Literature at the University of
+          Dhaka and a full-stack developer working across Python, TypeScript, and mobile apps. This
+          is my digital home for engineering case studies, literary writing, and notes.
+        </p>
+        <div class="hero-actions">
+          <a class="action-primary" href="/work">Read case studies</a>
+          <a class="action-secondary" href="/writing">Writing &amp; reading shelf</a>
+          <a class="action-secondary" href="/cv">Curriculum Vitae</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="case-studies-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="case-studies-heading" class="section-heading">Case Studies</h2>
+        <p class="section-note">
+          Five selected builds spanning bilingual news infrastructure, university scheduling,
+          privacy-first mobile, literary tooling, and Python automation.
+        </p>
+        <a class="rail-link" href="/work#archive">Browse full archive</a>
+      </aside>
+
+      <div class="folio-body">
+        <ol class="study-list">
+          {
+            caseStudies.map((study) => (
+              <li class="study-row">
+                <div class="study-meta">
+                  <span class="study-year">{study.data.year}</span>
+                  <TrackBadge track={study.data.track} />
+                  {study.data.secondaryTrack && <TrackBadge track={study.data.secondaryTrack} />}
+                  <VisibilityBadge visibility={study.data.visibility} />
+                </div>
+                <h3 class="study-title">
+                  <a href={`/work/${study.id}`}>{study.data.title}</a>
+                </h3>
+                <p class="study-subtitle">{study.data.subtitle}</p>
+                <p class="study-summary">{study.data.summary}</p>
+                <p class="study-stack">{study.data.stack.slice(0, 5).join(', ')}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="writing-preview-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="writing-preview-heading" class="section-heading">Writing &amp; Shelf</h2>
+        <p class="section-note">
+          Essays, close readings, and field notes across Engineering and Literature.
+        </p>
+        <a class="rail-link" href="/writing">Open writing desk</a>
+      </aside>
+
+      <div class="folio-body">
+        {
+          publishedWriting.length > 0 ? (
+            <ul class="writing-preview-list">
+              {publishedWriting.slice(0, 3).map((post) => (
+                <li class="writing-preview-item">
+                  <div class="study-meta">
+                    <TrackBadge track={post.data.track} />
+                    <span class="meta-muted">{post.data.form}</span>
+                  </div>
+                  <h3>
+                    <a href={`/writing/${post.id}`}>{post.data.title}</a>
+                  </h3>
+                  <p>{post.data.summary}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="writing-placeholder">
+              <p>
+                The publishing desk is open and ready for my first essays, close readings, and
+                engineering field notes. Until the first piece is published, the{' '}
+                <a href="/writing#reading">Reading Shelf</a> tracks the poems and texts currently on
+                my desk.
+              </p>
+            </div>
+          )
+        }
+
+        <div class="shelf-preview">
+          <h3 class="shelf-preview-title">Currently on the Reading Shelf</h3>
+          <ul class="shelf-compact">
+            {
+              READING_SHELF.map((entry) => (
+                <li>
+                  <strong>{entry.title}</strong> — {entry.author}{' '}
+                  <span class="shelf-status">({entry.status})</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="now-preview-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="now-preview-heading" class="section-heading">Now Snapshot</h2>
+        <p class="section-note">Updated {NOW_SNAPSHOT.updated}</p>
+        <a class="rail-link" href="/now">Full snapshot</a>
+      </aside>
+
+      <div class="folio-body">
+        <div class="now-columns">
+          {
+            NOW_SNAPSHOT.sections.map((section) => (
+              <div class="now-block">
+                <h3 class="now-block-title">{section.heading}</h3>
+                <p class="now-block-copy">{section.items[0]}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .rail-line {
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-lead {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.8vw, 1.32rem);
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 58ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+
+  .action-primary {
+    display: inline-block;
+    padding: 0.55rem 1.05rem;
+    background-color: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--text-strong);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+
+  .action-primary:hover {
+    background-color: var(--accent-soft);
+  }
+
+  .action-secondary {
+    font-size: 0.9375rem;
+    color: var(--text);
+    text-decoration-color: var(--border-strong);
+  }
+
+  .action-secondary:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .home-section {
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .rail-link {
+    font-size: 0.875rem;
+  }
+
+  .study-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .study-row {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .study-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .study-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .study-year,
+  .meta-muted {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-right: 0.25rem;
+  }
+
+  .study-title {
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  }
+
+  .study-title a {
+    color: var(--text-strong);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .study-title a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .study-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .study-summary {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    line-height: 1.62;
+    margin-bottom: 0.55rem;
+  }
+
+  .study-stack {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .writing-placeholder {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    padding: 1rem 1.2rem;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+  }
+
+  .writing-placeholder p {
+    margin-bottom: 0;
+  }
+
+  .writing-preview-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .writing-preview-item {
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shelf-preview-title {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+  }
+
+  .shelf-compact {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: var(--text);
+  }
+
+  .shelf-compact li {
+    margin-bottom: 0.4rem;
+  }
+
+  .shelf-status {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .now-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.25rem 1.75rem;
+  }
+
+  .now-block-title {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .now-block-copy {
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0;
+  }
+</style>

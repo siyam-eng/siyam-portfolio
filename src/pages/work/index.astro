@@ -1,0 +1,347 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TrackBadge from '@components/TrackBadge.astro';
+import VisibilityBadge from '@components/VisibilityBadge.astro';
+import { ARCHIVE_AREA_LABELS, ARCHIVE_ENTRIES, type ArchiveArea } from '@data/archive';
+import { SITE } from '@data/site';
+
+const caseStudies = (await getCollection('caseStudies')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const filterKeys = Object.keys(ARCHIVE_AREA_LABELS) as Array<'all' | ArchiveArea>;
+---
+
+<BaseLayout
+  title={`Work — ${SITE.title}`}
+  description="Software engineering case studies and archived builds across web, Python automation, mobile, and desktop theming."
+>
+  <header class="page-intro">
+    <h1>Work</h1>
+    <p class="intro-copy">
+      Selected Case Studies with full architectural breakdowns, followed by an indexed Archive of
+      smaller web applications, desktop themes, mobile builds, and Python utilities.
+    </p>
+  </header>
+
+  <section class="work-section" aria-labelledby="studies-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="studies-heading" class="section-heading">Case Studies</h2>
+        <p class="section-note">
+          Includes public open-source releases, anonymized private engineering builds, and local
+          literary studio work.
+        </p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="studies-stack">
+          {
+            caseStudies.map((study) => (
+              <article class="study-card">
+                <div class="study-meta">
+                  <span class="study-year">{study.data.year}</span>
+                  <TrackBadge track={study.data.track} />
+                  {study.data.secondaryTrack && <TrackBadge track={study.data.secondaryTrack} />}
+                  <VisibilityBadge visibility={study.data.visibility} />
+                </div>
+
+                <h3>
+                  <a href={`/work/${study.id}`}>{study.data.title}</a>
+                </h3>
+                <p class="study-sub">{study.data.subtitle}</p>
+                {study.data.banglaNote && (
+                  <p class="bangla-text bangla-note" lang="bn">
+                    {study.data.banglaNote}
+                  </p>
+                )}
+                <p class="study-summary">{study.data.summary}</p>
+
+                <div class="study-foot">
+                  <span class="stack-text">{study.data.stack.join(', ')}</span>
+                  <div class="study-links">
+                    <a href={`/work/${study.id}`}>Read case study</a>
+                    {study.data.repoUrl && (
+                      <a href={study.data.repoUrl} rel="noopener noreferrer" target="_blank">
+                        Source
+                      </a>
+                    )}
+                    {study.data.releaseUrl && (
+                      <a href={study.data.releaseUrl} rel="noopener noreferrer" target="_blank">
+                        APK Release
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work-section" id="archive" aria-labelledby="archive-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="archive-heading" class="section-heading">Project Archive</h2>
+        <p class="section-note">
+          Smaller apps, themes, frontend studies, and automation scripts from GitHub and local
+          workspaces.
+        </p>
+        <p class="section-note" id="archive-count" aria-live="polite">
+          Showing {ARCHIVE_ENTRIES.length} entries
+        </p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="filter-row" role="group" aria-label="Filter archive entries by area">
+          {
+            filterKeys.map((key) => (
+              <button
+                type="button"
+                class="filter-btn"
+                data-archive-filter={key}
+                aria-pressed={key === 'all' ? 'true' : 'false'}
+              >
+                {ARCHIVE_AREA_LABELS[key]}
+              </button>
+            ))
+          }
+        </div>
+
+        <ul class="archive-list" id="archive-list">
+          {
+            ARCHIVE_ENTRIES.map((entry) => (
+              <li class="archive-item" data-area={entry.area}>
+                <div class="archive-main">
+                  <div class="study-meta">
+                    <span class="study-year">{entry.year}</span>
+                    <span class="area-label">{ARCHIVE_AREA_LABELS[entry.area]}</span>
+                    <VisibilityBadge visibility={entry.visibility} />
+                  </div>
+                  <h3 class="archive-title">{entry.title}</h3>
+                  <p class="archive-summary">{entry.summary}</p>
+                  <div class="archive-bottom">
+                    <span class="stack-text">{entry.stack.join(', ')}</span>
+                    <div class="study-links">
+                      {entry.liveUrl && (
+                        <a href={entry.liveUrl} rel="noopener noreferrer" target="_blank">
+                          Live site
+                        </a>
+                      )}
+                      {entry.repoUrl && (
+                        <a href={entry.repoUrl} rel="noopener noreferrer" target="_blank">
+                          GitHub
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {entry.featuredImage && (
+                  <div class="archive-figure">
+                    <Image
+                      src={entry.featuredImage.src}
+                      alt={entry.featuredImage.alt}
+                      width={480}
+                      height={300}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initArchiveFilter = () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-archive-filter]');
+    const items = document.querySelectorAll<HTMLElement>('#archive-list .archive-item');
+    const countEl = document.getElementById('archive-count');
+    if (!buttons.length || !items.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.archiveFilter || 'all';
+        buttons.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'),
+        );
+
+        let visibleCount = 0;
+        items.forEach((item) => {
+          const matches = selected === 'all' || item.dataset.area === selected;
+          item.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        if (countEl) {
+          countEl.textContent =
+            visibleCount === 1 ? 'Showing 1 entry' : `Showing ${visibleCount} entries`;
+        }
+      });
+    });
+  };
+
+  initArchiveFilter();
+</script>
+
+<style>
+  .page-intro {
+    margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .intro-copy {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 60ch;
+    margin-bottom: 0;
+  }
+
+  .work-section {
+    margin-bottom: clamp(2.75rem, 6vw, 4.25rem);
+  }
+
+  .study-card {
+    padding-bottom: 1.85rem;
+    margin-bottom: 1.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .study-card:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .study-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .study-year,
+  .area-label {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .area-label {
+    padding-inline: 0.2rem;
+  }
+
+  .study-card h3 {
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    margin-bottom: 0.3rem;
+  }
+
+  .study-card h3 a {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .study-card h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .study-sub {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .bangla-note {
+    font-size: 0.92rem;
+    color: var(--track-eng);
+    margin-bottom: 0.55rem;
+  }
+
+  .study-summary {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    line-height: 1.62;
+    margin-bottom: 0.75rem;
+  }
+
+  .study-foot,
+  .archive-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .stack-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .study-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .archive-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .archive-item[hidden] {
+    display: none;
+  }
+
+  .archive-item:has(.archive-figure) {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .archive-item:has(.archive-figure) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .archive-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .archive-summary {
+    font-size: 0.96rem;
+    margin-bottom: 0.6rem;
+    color: var(--text);
+  }
+
+  .archive-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { NOW_SNAPSHOT } from '@data/now';
+import { SITE } from '@data/site';
+---
+
+<BaseLayout
+  title={`Now — ${SITE.title}`}
+  description="What Siyam Ahmed is currently studying, building, and reading."
+>
+  <header class="page-intro">
+    <h1>Now</h1>
+    <p class="intro-copy">{NOW_SNAPSHOT.intro}</p>
+  </header>
+
+  <div class="folio-grid">
+    <aside class="folio-rail">
+      <p class="rail-strong">Updated {NOW_SNAPSHOT.updated}</p>
+      <p class="rail-loc bangla-text" lang="bn">
+        {NOW_SNAPSHOT.banglaLocation} · {NOW_SNAPSHOT.location}
+      </p>
+      <p class="section-note">
+        A <a href="https://nownownow.com/about" rel="noopener noreferrer" target="_blank">/now</a>{' '}
+        snapshot capturing current priorities.
+      </p>
+    </aside>
+
+    <div class="folio-body">
+      {
+        NOW_SNAPSHOT.sections.map((section) => (
+          <section class="now-section">
+            <h2>{section.heading}</h2>
+            <ul class="now-items">
+              {section.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .intro-copy {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    max-width: 58ch;
+    margin-bottom: 0;
+  }
+
+  .rail-strong {
+    color: var(--text-strong);
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .rail-loc {
+    margin-bottom: 0.75rem;
+  }
+
+  .now-section {
+    padding-bottom: 1.65rem;
+    margin-bottom: 1.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .now-section:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .now-items {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    line-height: 1.68;
+    padding-left: 1.25rem;
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .now-items li {
+    margin-bottom: 0.6rem;
+  }
+</style>

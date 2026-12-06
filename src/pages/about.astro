@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { CV_DATA } from '@data/cv';
+import { SITE } from '@data/site';
+---
+
+<BaseLayout
+  title={`About — ${SITE.title}`}
+  description="Background, technical toolkit, and contact information for Siyam Ahmed."
+>
+  <header class="page-intro">
+    <h1>About</h1>
+    <p class="intro-copy">
+      I study English Literature at the University of Dhaka and build full-stack web, mobile, and
+      automation software.
+    </p>
+  </header>
+
+  <section class="about-section" aria-labelledby="story-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="story-heading" class="section-heading">Background</h2>
+        <p class="section-note">Dhaka, Bangladesh</p>
+      </aside>
+
+      <div class="folio-body prose">
+        <p>
+          Studying literature trains you to read closely—how structure carries meaning, where
+          ambiguity creates friction, and what happens when too much ornament hides the core idea.
+          I carry that same habit into software engineering.
+        </p>
+        <p>
+          Most of my projects start from real friction around me: tracking bilingual Bangladeshi
+          journalism and BCS editorial prep in <strong>BD News Lens</strong>, keeping track of
+          recurring classes and cancellations for the{' '}
+          <strong>Department of English at Dhaka University</strong>, building an offline-only
+          Android focus blocker in <strong>PhoneDetox</strong>, or creating a three-column
+          close-reading studio in <strong>Verse Folio</strong> for seminar poetry study.
+        </p>
+        <p>
+          Whether I’m writing Python backends, TypeScript interfaces, or literary notes, I prefer
+          systems that remain legible months after they are written.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section" aria-labelledby="toolkit-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="toolkit-heading" class="section-heading">Technical Toolkit</h2>
+        <p class="section-note">Tools used across production and local projects.</p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="toolkit-grid">
+          {
+            CV_DATA.skills.map((group) => (
+              <div class="toolkit-group">
+                <h3>{group.label}</h3>
+                <p>{group.items.join(', ')}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section" id="contact" aria-labelledby="contact-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="contact-heading" class="section-heading">Contact</h2>
+        <p class="section-note">Open to conversations about engineering builds, literature, and collaborations.</p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="email-row">
+          <a class="email-link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <button type="button" class="filter-btn" id="copy-email-btn" data-email={SITE.email}>
+            Copy email
+          </button>
+          <span class="copy-status" id="copy-status" aria-live="polite"></span>
+        </div>
+
+        <ul class="contact-links">
+          <li>
+            <a href={SITE.links.github} rel="noopener noreferrer" target="_blank">
+              GitHub ({CV_DATA.github})
+            </a>
+          </li>
+          <li>
+            <a href={SITE.links.linkedin} rel="noopener noreferrer" target="_blank">
+              LinkedIn ({CV_DATA.linkedin})
+            </a>
+          </li>
+          <li>
+            <a href={SITE.links.x} rel="noopener noreferrer" target="_blank">
+              X ({CV_DATA.x})
+            </a>
+          </li>
+          <li>
+            <a href="/cv">View printable Curriculum Vitae</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('copy-email-btn') as HTMLButtonElement | null;
+  const status = document.getElementById('copy-status');
+  if (btn && status) {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || '';
+      try {
+        await navigator.clipboard.writeText(email);
+        status.textContent = 'Copied to clipboard.';
+      } catch {
+        status.textContent = `Email: ${email}`;
+      }
+    });
+  }
+</script>
+
+<style>
+  .page-intro {
+    margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .intro-copy {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    max-width: 58ch;
+    margin-bottom: 0;
+  }
+
+  .about-section {
+    margin-bottom: clamp(2.5rem, 5.5vw, 3.75rem);
+  }
+
+  .toolkit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.25rem 1.75rem;
+  }
+
+  .toolkit-group h3 {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .toolkit-group p {
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0;
+  }
+
+  .email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .email-link {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+  }
+
+  .copy-status {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .contact-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>

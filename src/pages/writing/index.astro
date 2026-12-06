@@ -1,0 +1,344 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TrackBadge from '@components/TrackBadge.astro';
+import { READING_SHELF, type ReadingStatus } from '@data/reading';
+import { SITE } from '@data/site';
+
+const publishedPosts = (await getCollection('writing'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
+const formLabels = {
+  essay: 'Essay',
+  'close-reading': 'Close Reading',
+  'field-note': 'Field Note',
+} as const;
+
+const readingStatuses: Array<'All' | ReadingStatus> = [
+  'All',
+  'Annotated',
+  'Re-reading',
+  'Reading',
+  'Queued',
+];
+
+const presentStatuses = new Set(READING_SHELF.map((item) => item.status));
+const activeStatusFilters = readingStatuses.filter(
+  (s) => s === 'All' || presentStatuses.has(s),
+);
+---
+
+<BaseLayout
+  title={`Writing & Reading Shelf — ${SITE.title}`}
+  description="Essays, close readings, field notes, and the reading shelf across Engineering and Literature."
+>
+  <header class="page-intro">
+    <h1>Writing &amp; Reading Shelf</h1>
+    <p class="intro-copy">
+      Long-form essays, structured close readings, and technical field notes organized across both
+      Tracks—Engineering and Literature—paired with the texts currently on my desk.
+    </p>
+  </header>
+
+  <section class="writing-section" aria-labelledby="writing-desk-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="writing-desk-heading" class="section-heading">Writing Desk</h2>
+        <p class="section-note">
+          Published in MDX from <code>src/content/writing/</code>.
+        </p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="filter-row" role="group" aria-label="Filter writing by track">
+          <button type="button" class="filter-btn" data-track-filter="all" aria-pressed="true">
+            All Tracks
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-track-filter="engineering"
+            aria-pressed="false"
+          >
+            Engineering
+          </button>
+          <button
+            type="button"
+            class="filter-btn"
+            data-track-filter="literature"
+            aria-pressed="false"
+          >
+            Literature
+          </button>
+        </div>
+
+        {
+          publishedPosts.length > 0 ? (
+            <ul class="post-list" id="writing-list">
+              {publishedPosts.map((post) => (
+                <li class="post-item" data-track={post.data.track}>
+                  <div class="post-meta">
+                    <time datetime={post.data.publishedAt.toISOString()}>
+                      {post.data.publishedAt.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
+                    <TrackBadge track={post.data.track} />
+                    <span class="form-label">{formLabels[post.data.form]}</span>
+                  </div>
+                  <h3>
+                    <a href={`/writing/${post.id}`}>{post.data.title}</a>
+                  </h3>
+                  <p class="post-summary">{post.data.summary}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="empty-desk" id="writing-empty">
+              <h3>First essays in preparation</h3>
+              <p>
+                No public essays are live yet—only a starter authoring template sits in draft while
+                I prepare my first pieces. When published, writing here takes three forms:
+              </p>
+              <dl class="forms-guide">
+                <div>
+                  <dt>Essay</dt>
+                  <dd>
+                    Long-form reflection on software craft, bilingual media tooling, or literary
+                    modernism and criticism.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Close Reading</dt>
+                  <dd>
+                    Structured line-by-line textual analysis unpacking meter, syntax, imagery, and
+                    historical context.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Field Note</dt>
+                  <dd>
+                    Short engineering or study observations worth preserving outside a full essay.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="writing-section" id="reading" aria-labelledby="shelf-heading">
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <h2 id="shelf-heading" class="section-heading">Reading Shelf</h2>
+        <p class="section-note">
+          Poems, plays, and critical texts on rotation—seeded from my Verse Folio annotations.
+        </p>
+      </aside>
+
+      <div class="folio-body">
+        <div class="filter-row" role="group" aria-label="Filter reading shelf by status">
+          {
+            activeStatusFilters.map((status) => (
+              <button
+                type="button"
+                class="filter-btn"
+                data-shelf-filter={status}
+                aria-pressed={status === 'All' ? 'true' : 'false'}
+              >
+                {status}
+              </button>
+            ))
+          }
+        </div>
+
+        <ul class="shelf-list" id="shelf-list">
+          {
+            READING_SHELF.map((item) => (
+              <li class="shelf-item" data-status={item.status}>
+                <div class="shelf-top">
+                  <h3 class="shelf-title">{item.title}</h3>
+                  <span class="shelf-badge">{item.status}</span>
+                </div>
+                <p class="shelf-author">
+                  {item.author} · {item.form}
+                </p>
+                <p class="shelf-note">{item.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initWritingFilters = () => {
+    const trackBtns = document.querySelectorAll<HTMLButtonElement>('[data-track-filter]');
+    const posts = document.querySelectorAll<HTMLElement>('#writing-list .post-item');
+
+    trackBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.trackFilter || 'all';
+        trackBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'),
+        );
+        posts.forEach((post) => {
+          post.hidden = selected !== 'all' && post.dataset.track !== selected;
+        });
+      });
+    });
+
+    const shelfBtns = document.querySelectorAll<HTMLButtonElement>('[data-shelf-filter]');
+    const shelfItems = document.querySelectorAll<HTMLElement>('#shelf-list .shelf-item');
+
+    shelfBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.shelfFilter || 'All';
+        shelfBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'),
+        );
+        shelfItems.forEach((item) => {
+          item.hidden = selected !== 'All' && item.dataset.status !== selected;
+        });
+      });
+    });
+  };
+
+  initWritingFilters();
+</script>
+
+<style>
+  .page-intro {
+    margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .intro-copy {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    max-width: 60ch;
+    margin-bottom: 0;
+  }
+
+  .writing-section {
+    margin-bottom: clamp(2.75rem, 6vw, 4.25rem);
+  }
+
+  .post-list,
+  .shelf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-item,
+  .shelf-item {
+    padding-block: 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-item[hidden],
+  .shelf-item[hidden] {
+    display: none;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .post-item h3 {
+    margin-bottom: 0.35rem;
+  }
+
+  .post-item h3 a {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .post-item h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .post-summary {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    margin-bottom: 0;
+  }
+
+  .empty-desk {
+    padding: 1.35rem 1.5rem;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .empty-desk h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .forms-guide {
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .forms-guide dt {
+    font-weight: 600;
+    color: var(--text-strong);
+    font-size: 0.9375rem;
+  }
+
+  .forms-guide dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .shelf-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .shelf-title {
+    margin-bottom: 0.2rem;
+    font-size: 1.3rem;
+  }
+
+  .shelf-badge {
+    font-size: 0.8125rem;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.5rem;
+    background-color: var(--bg-subtle);
+  }
+
+  .shelf-author {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .shelf-note {
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    margin-bottom: 0;
+  }
+</style>

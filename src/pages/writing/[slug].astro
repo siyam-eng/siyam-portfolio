@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TrackBadge from '@components/TrackBadge.astro';
+import { SITE } from '@data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing')).filter((entry) => !entry.data.draft);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const formLabels = {
+  essay: 'Essay',
+  'close-reading': 'Close Reading',
+  'field-note': 'Field Note',
+} as const;
+---
+
+<BaseLayout title={`${entry.data.title} — ${SITE.title}`} description={entry.data.summary}>
+  <article>
+    <header class="post-header">
+      <p class="breadcrumb"><a href="/writing">Writing &amp; Reading Shelf</a></p>
+      <h1>{entry.data.title}</h1>
+      <p class="post-lead">{entry.data.summary}</p>
+    </header>
+
+    <div class="folio-grid">
+      <aside class="folio-rail">
+        <div class="rail-badges">
+          <TrackBadge track={entry.data.track} />
+        </div>
+        <dl class="meta-list">
+          <div>
+            <dt>Form</dt>
+            <dd>{formLabels[entry.data.form]}</dd>
+          </div>
+          <div>
+            <dt>Published</dt>
+            <dd>
+              <time datetime={entry.data.publishedAt.toISOString()}>
+                {entry.data.publishedAt.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+            </dd>
+          </div>
+          {
+            entry.data.tags.length > 0 && (
+              <div>
+                <dt>Tags</dt>
+                <dd>{entry.data.tags.join(', ')}</dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+
+      <div class="folio-body">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .breadcrumb {
+    font-size: 0.875rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .post-lead {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+    margin-bottom: 0;
+  }
+
+  .rail-badges {
+    margin-bottom: 1.15rem;
+  }
+
+  .meta-list {
+    margin: 0;
+  }
+
+  .meta-list div {
+    margin-bottom: 0.85rem;
+  }
+
+  .meta-list dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 0.15rem;
+  }
+
+  .meta-list dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+</style>

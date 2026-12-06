@@ -1,0 +1,112 @@
+---
+import { SITE } from '@data/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname.startsWith(`${href}/`);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/">
+      <span class="wordmark-name">{SITE.title}</span>
+      <span class="wordmark-sub bangla-text" lang="bn">{SITE.banglaLocation}</span>
+    </a>
+
+    <div class="header-controls">
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          {
+            SITE.nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg);
+  }
+
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.5rem;
+    padding-block: 1.05rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .wordmark-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .wordmark-sub {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.35rem;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.35rem 1.15rem;
+  }
+
+  .nav-link {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding-block: 0.2rem;
+    border-bottom: 1.5px solid transparent;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text-strong);
+  }
+
+  .nav-link.is-active {
+    color: var(--text-strong);
+    border-bottom-color: var(--accent);
+    font-weight: 500;
+  }
+</style>

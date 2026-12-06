@@ -1,0 +1,73 @@
+---
+import { SITE } from '@data/site';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-colophon">
+      <p class="footer-title">
+        {SITE.author} <span class="bangla-text" lang="bn">({SITE.banglaLocation})</span>
+      </p>
+      <p class="footer-note">
+        Student of English Literature, University of Dhaka · Full-stack software builder. Dark palette adapted from Midnight Manuscript.
+      </p>
+    </div>
+
+    <ul class="footer-links">
+      <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li><a href={SITE.links.github} rel="noopener noreferrer" target="_blank">GitHub</a></li>
+      <li><a href={SITE.links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a></li>
+      <li><a href={SITE.links.x} rel="noopener noreferrer" target="_blank">X</a></li>
+      <li><a href="/sitemap-index.xml">Sitemap</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    padding-block: 2rem 2.4rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.25rem 2rem;
+  }
+
+  .footer-title {
+    color: var(--text-strong);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-note {
+    margin-bottom: 0;
+    max-width: 54ch;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.5rem 1.1rem;
+  }
+
+  .footer-links a {
+    color: var(--text);
+    text-decoration-color: var(--border-strong);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+</style>
