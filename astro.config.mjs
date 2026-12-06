@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://siyam-ahmed.vercel.app',
+  site: 'https://siyam.tech',
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {

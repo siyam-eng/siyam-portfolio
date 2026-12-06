@@ -26,11 +26,12 @@ npm run preview
 - **Now Snapshot**: Update `src/data/now.ts`.
 - **CV / Resume**: Edit `src/data/cv.ts` to replace `[TODO]` placeholders. Dropping a static PDF at `public/resume.pdf` automatically enables a **Download PDF** link alongside the browser print-to-PDF button on `/cv`.
 
-## Hosting on Vercel
+## Hosting on GitHub Pages (`siyam.tech`)
 
-1. Push this repository to GitHub.
-2. Import the project in Vercel (framework preset: **Astro**, build command: `npm run build`, output directory: `dist`).
-3. Update `site` in `astro.config.mjs` once your production domain or `.vercel.app` URL is finalized.
+Deployment runs automatically via [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) on pushes to `main`.
+
+- Custom domain `siyam.tech` is configured in [`public/CNAME`](./public/CNAME) and `site` in [`astro.config.mjs`](./astro.config.mjs).
+- In GitHub **Settings → Pages**, use **GitHub Actions** as the build source, set custom domain to `siyam.tech`, and enable **Enforce HTTPS** once DNS propagates.
 
 ## Domain Docs
 
